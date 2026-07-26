@@ -1,0 +1,420 @@
+ASSIGNMENT: LangChain AI Study Assistant
+1. Introduction
+
+The LangChain AI Study Assistant is a TypeScript-based AI application built using LangChain and OpenAI. The project demonstrates the fundamentals of building an LLM-powered application, including model integration, prompt engineering, chains, agents, tools, memory, context management, and LangSmith tracing.
+
+The application is designed as a study assistant that can answer study-related questions and demonstrate agent-based decision-making through a calculator tool.
+
+2. What is LangChain?
+
+LangChain is a framework used to build applications powered by Large Language Models (LLMs).
+
+Developing an AI application directly with an LLM can become complex when the application requires multiple components such as prompts, conversation history, tools, external data, and decision-making.
+
+LangChain provides reusable components that help developers connect these parts together.
+
+It supports:
+
+Language Models
+Prompt Templates
+Chains
+Agents
+Tools
+Memory
+Context Management
+External Data Sources
+3. Why Developers Use LangChain
+
+Developers use LangChain to simplify the development of LLM-based applications.
+
+The major advantages are:
+
+Easy integration with language models.
+Reusable prompt templates.
+Support for chains and workflows.
+Memory and conversation management.
+Integration with external tools.
+Agent-based decision-making.
+Better debugging and observability using LangSmith.
+
+LangChain makes it easier to move from a simple LLM call to a structured AI application.
+
+4. Project Overview
+
+The project is a Study Assistant that demonstrates two main workflows:
+
+Chain Workflow
+User Question
+      ↓
+Prompt Template
+      ↓
+Conversation History
+      ↓
+ChatOpenAI Model
+      ↓
+Output Parser
+      ↓
+Final Answer
+Agent Workflow
+User Question
+      ↓
+Agent
+      ↓
+Decision
+   ↙       ↘
+Normal    Calculator
+Question    Tool
+   ↘       ↙
+      Final Answer
+
+The chain handles predictable study-related conversations, while the agent can decide whether it needs to use a tool such as the calculator.
+
+5. Technologies Used
+
+The project uses the following technologies:
+
+TypeScript – Programming language
+Node.js – Runtime environment
+LangChain – LLM application framework
+OpenAI – Language model provider
+LangSmith – Tracing and debugging
+TSX – Running TypeScript files directly
+Zod – Tool input schema validation
+6. Model Connection and Setup
+
+The project uses LangChain's OpenAI integration to connect to an OpenAI chat model.
+
+The API key is stored in an environment variable instead of being directly written inside the source code.
+
+Example:
+
+OPENAI_API_KEY=your_openai_api_key
+
+The project also supports optional LangSmith configuration:
+
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=your_langsmith_api_key
+LANGSMITH_PROJECT=langchain-ai-study-assistant
+
+The .env file contains private credentials and should never be uploaded to GitHub.
+
+The repository contains .env.example with placeholder values so that other developers know which environment variables are required.
+
+7. Prompt Flow
+
+The application uses a prompt template to provide instructions to the language model.
+
+The basic flow is:
+
+User Question
+      ↓
+System Prompt
+      ↓
+Conversation History
+      ↓
+Current User Question
+      ↓
+Language Model
+      ↓
+Output Parser
+      ↓
+Final Answer
+
+The prompt helps the model understand its role as a study assistant and provides the relevant conversation context.
+
+The prompt implementation is handled by:
+
+src/prompt.ts
+8. Memory and Context Management
+
+The project implements bounded conversation memory using:
+
+src/memory.ts
+
+The ConversationMemory component stores recent conversation messages.
+
+By default, the application keeps the latest eight messages, which represents approximately four user-assistant conversation turns.
+
+The memory flow is:
+
+User Question
+      ↓
+Add to Conversation History
+      ↓
+Include Recent History in Prompt
+      ↓
+Generate AI Response
+      ↓
+Store Response
+
+For example:
+
+User: Explain Operating Systems.
+
+AI: An Operating System is system software that manages computer resources.
+
+User: Explain its types.
+
+AI: The main types of Operating Systems include Batch OS, Time-Sharing OS,
+Distributed OS, and Real-Time OS.
+
+The assistant can understand that "its types" refers to Operating Systems because the previous conversation is included in the context.
+
+Bounding the conversation history prevents unlimited context growth and helps keep requests focused.
+
+9. Chain Implementation
+
+The project implements a LangChain chain in:
+
+src/chain.ts
+
+The chain follows this structure:
+
+Prompt + History
+       ↓
+ChatOpenAI
+       ↓
+StringOutputParser
+       ↓
+Final Answer
+
+The createStudyChain() function creates the study assistant chain.
+
+The chain is useful for predictable workflows where the same sequence of operations is followed for every request.
+
+The chain can be represented as:
+
+Input
+  ↓
+Prompt Template
+  ↓
+LLM
+  ↓
+Output Parser
+  ↓
+Response
+10. Agent Implementation
+
+The project also demonstrates an AI agent in:
+
+src/agent.ts
+
+An agent differs from a simple chain because it can make decisions about which action to perform.
+
+For example:
+
+User:
+What is the capital of India?
+
+Agent:
+This is a general knowledge question.
+Answer directly.
+
+Final Answer:
+New Delhi.
+
+However:
+
+User:
+What is (12 * 7) / 3?
+
+Agent:
+This requires exact calculation.
+
+        ↓
+
+Calculator Tool
+
+        ↓
+
+Result: 28
+
+        ↓
+
+Final Answer:
+The answer is 28.
+
+The agent decides whether the calculator tool is required.
+
+11. Calculator Tool
+
+The project implements a calculator tool using LangChain's tool helper and Zod schema validation.
+
+The calculator allows the agent to perform exact arithmetic operations.
+
+Example:
+
+Input:
+25 * 8
+
+Agent
+  ↓
+Calculator Tool
+  ↓
+200
+  ↓
+Final Answer
+
+The calculator validates the input and only permits supported arithmetic characters.
+
+This demonstrates how external tools can be integrated into an agent workflow.
+
+12. Difference Between Chain and Agent
+Chain	Agent
+Follows a predefined workflow	Makes decisions dynamically
+Predictable sequence	Can choose actions
+Suitable for simple workflows	Suitable for complex workflows
+Prompt → Model → Output	Agent → Decision → Tool/Model → Output
+Does not normally decide which tool to use	Can decide whether to use a tool
+
+In this project, the chain is used for the study assistant conversation, while the agent demonstrates tool-based decision-making.
+
+13. Offline Demonstration Mode
+
+The project also includes an offline demonstration mode.
+
+If OPENAI_API_KEY is missing, the application uses:
+
+createDemoStudyChain()
+createDemoStudyAgent()
+
+This mode provides deterministic responses and demonstrates the memory interface and calculator tool locally without making external API calls.
+
+This is useful for testing the project structure and understanding the workflow without requiring an active OpenAI API key or API billing.
+
+When a valid API key is available, the application automatically switches to the real LangChain/OpenAI implementation.
+
+14. LangSmith Tracing
+
+LangSmith is used to monitor and debug LangChain applications.
+
+The project can enable LangSmith tracing using:
+
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=your_langsmith_api_key
+LANGSMITH_PROJECT=langchain-ai-study-assistant
+
+A typical trace can be represented as:
+
+User Input
+    ↓
+Prompt
+    ↓
+Chain / Agent
+    ↓
+Language Model
+    ↓
+Tool (if required)
+    ↓
+Final Response
+
+LangSmith allows developers to inspect the individual steps of an execution instead of only looking at the final response.
+
+15. Debugging with LangSmith
+
+LangSmith is useful when an AI application produces an unexpected result or fails.
+
+Developers can inspect:
+
+User input
+Prompt instructions
+Conversation history
+Model calls
+Chain execution
+Agent decisions
+Tool calls
+Execution time
+Errors
+
+For example, if an agent fails to calculate a mathematical expression, the developer can inspect whether:
+
+The user input was received correctly.
+The agent recognized that calculation was required.
+The calculator tool was selected.
+The tool received valid input.
+The tool returned the correct result.
+The agent generated the final response correctly.
+
+This makes debugging complex AI workflows much easier.
+
+16. Project Structure
+langchain-ai-study-assistant/
+│
+├── src/
+│   ├── model.ts
+│   ├── prompt.ts
+│   ├── memory.ts
+│   ├── chain.ts
+│   ├── agent.ts
+│   └── index.ts
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── tsconfig.json
+└── README.md
+File Responsibilities
+
+model.ts
+Creates the shared ChatOpenAI model.
+
+prompt.ts
+Contains the system prompt and conversation history placeholder.
+
+memory.ts
+Manages bounded conversation history.
+
+chain.ts
+Creates the LangChain study assistant chain.
+
+agent.ts
+Creates the agent and calculator tool.
+
+index.ts
+Runs the demonstration of the chain and agent.
+
+17. Setup and Execution
+
+First, install dependencies:
+
+npm install
+
+Create the environment file:
+
+copy .env.example .env
+
+Add the OpenAI API key to .env for live model responses.
+
+Then run:
+
+npx tsx src/index.ts
+
+Alternatively:
+
+npm start
+
+For TypeScript compatibility checking:
+
+npm run typecheck
+
+If no OpenAI API key is available, the application can run in offline demonstration mode.
+
+18. Conclusion
+
+The LangChain AI Study Assistant demonstrates the fundamental concepts required to build an AI application using LangChain and TypeScript.
+
+The project covers:
+
+Model connection
+Prompt engineering
+Prompt flow
+Memory handling
+Context management
+LangChain chains
+AI agents
+Tool integration
+Offline demonstration
+LangSmith tracing
+Debugging AI workflows
+
+The project provides a foundation for building more advanced AI applications such as document Q&A systems, customer support assistants, educational assistants, and agentic AI applications.
